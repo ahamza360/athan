@@ -1,0 +1,160 @@
+from __future__ import annotations
+
+import logging
+from dataclasses import dataclass
+from pathlib import Path
+from datetime import date, datetime, time, timedelta, tzinfo
+from typing import Dict, Optional
+
+from apscheduler.schedulers.background import BackgroundScheduler
+
+from .audio import AudioPlayer
+from .storage import SettingsStore
+from .timings.base import Timings, TimingSource
+
+
+PRAYERS = ["Fajr", "Dhuhr", "Asr", "Maghrib", "Isha"]
+
+
+@dataclass
+class ScheduleState:
+    timings: Timings | None = None
+    next_prayer: str | None = None
+    next_time: datetime | None = None
+
+
+class AthanScheduler:
+    def __init__(
+        self,
+        source: TimingSource,
+        settings_store: SettingsStore,
+        audio_dir,
+        audio_player: AudioPlayer,
+        timezone_override: str | None = None,
+    ) -> None:
+        self.source = source
+        self.settings_store = settings_store
+        self.audio_dir = audio_dir
+        self.audio_player = audio_player
+        self.timezone_override = timezone_override
+        self.scheduler = BackgroundScheduler()
+        self.state = ScheduleState()
+
+    def start(self) -> None:
+        if not self.scheduler.running:
+            self.scheduler.start()
+        self.refresh_schedule()
+
+    def refresh_schedule(self) -> None:
+        logging.info("Refreshing schedule")
+        settings = self.settings_store.load()
+        today = self._today_in_zone()
+        try:
+            timings = self.source.fetch(today)
+        except Exception as exc:
+            logging.error("Failed to fetch timings: %s", exc)
+            self._schedule_retry()
+            return
+        self.state.timings = timings
+        self._clear_jobs()
+        self._schedule_prayers(timings, settings.selected_audio)
+        self._schedule_next_refresh(timings)
+        self._update_next_prayer(timings)
+        settings.last_refresh_date = today.isoformat()
+        self.settings_store.save(settings)
+
+    def _clear_jobs(self) -> None:
+        for job in self.scheduler.get_jobs():
+            self.scheduler.remove_job(job.id)
+
+    def _schedule_prayers(self, timings: Timings, audio_map: Dict[str, str]) -> None:
+        default_audio = self._find_default_audio()
+        for prayer in PRAYERS:
+            run_time = timings.times.get(prayer)
+            if not run_time:
+                continue
+            audio_file = audio_map.get(prayer)
+            if not audio_file and not default_audio:
+                continue
+            audio_path = self.audio_dir / audio_file if audio_file else default_audio
+            if audio_path is None or not audio_path.exists():
+                audio_path = default_audio
+            if audio_path is None:
+                continue
+            logging.info("Scheduling %s at %s -> %s", prayer, run_time.isoformat(), audio_path)
+            self.scheduler.add_job(
+                self.audio_player.play,
+                "date",
+                run_date=run_time,
+                args=[audio_path],
+                id=f"athan-{prayer}",
+                replace_existing=True,
+            )
+
+    def _find_default_audio(self) -> Optional[Path]:
+        candidate = self.audio_dir / "default.wav"
+        if candidate.exists():
+            return candidate
+        candidate = self.audio_dir / "default.mp3"
+        if candidate.exists():
+            return candidate
+        return None
+
+    def _schedule_next_refresh(self, timings: Timings) -> None:
+        tzinfo = self._get_tzinfo(timings)
+        refresh_time = datetime.combine(timings.date + timedelta(days=1), time(0, 5), tzinfo=tzinfo)
+        self.scheduler.add_job(
+            self.refresh_schedule,
+            "date",
+            run_date=refresh_time,
+            id="daily-refresh",
+            replace_existing=True,
+        )
+        self._clear_retry()
+
+    def _update_next_prayer(self, timings: Timings) -> None:
+        tzinfo = self._get_tzinfo(timings)
+        now = datetime.now(tzinfo)
+        upcoming = [(p, t) for p, t in timings.times.items() if p in PRAYERS and t > now]
+        if not upcoming:
+            self.state.next_prayer = None
+            self.state.next_time = None
+            return
+        prayer, t = sorted(upcoming, key=lambda x: x[1])[0]
+        self.state.next_prayer = prayer
+        self.state.next_time = t
+
+    def _get_tzinfo(self, timings: Timings) -> tzinfo:
+        any_time = next(iter(timings.times.values()), None)
+        if any_time is None or any_time.tzinfo is None:
+            return datetime.now().astimezone().tzinfo or datetime.now().tzinfo  # type: ignore[return-value]
+        return any_time.tzinfo
+
+    def _today_in_zone(self) -> date:
+        if not self.timezone_override:
+            return date.today()
+        try:
+            from zoneinfo import ZoneInfo
+
+            return datetime.now(ZoneInfo(self.timezone_override)).date()
+        except Exception:
+            return date.today()
+
+    def _schedule_retry(self) -> None:
+        retry_at = datetime.now().astimezone() + timedelta(minutes=5)
+        logging.info("Scheduling retry at %s", retry_at.isoformat())
+        self.scheduler.add_job(
+            self.refresh_schedule,
+            "date",
+            run_date=retry_at,
+            id="refresh-retry",
+            replace_existing=True,
+        )
+
+    def _clear_retry(self) -> None:
+        job = self.scheduler.get_job("refresh-retry")
+        if job:
+            self.scheduler.remove_job(job.id)
+
+    def stop_current_audio(self) -> None:
+        self.audio_player.stop()

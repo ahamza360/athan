@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Athan Pi</title>
+    <link rel="stylesheet" href="/static/styles.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="header">
+        <h1>Athan Pi</h1>
+        <button id="silentBtn" class="btn danger">Silent Now</button>
+      </header>
+
+      <section class="card">
+        <div class="row">
+          <div>
+            <div class="label">Today</div>
+            <div id="todayDate" class="value">--</div>
+          </div>
+          <div>
+            <div class="label">Timezone</div>
+            <div id="tz" class="value">--</div>
+          </div>
+        </div>
+        <div class="row">
+          <div>
+            <div class="label">Next Athan</div>
+            <div id="nextAthan" class="value">--</div>
+          </div>
+          <div>
+            <div class="label">Time</div>
+            <div id="nextTime" class="value">--</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>Timings</h2>
+        <div id="timings" class="timings"></div>
+      </section>
+
+      <section class="card">
+        <h2>Audio Selection</h2>
+        <div id="audioSelectors" class="selectors"></div>
+      </section>
+    </main>
+
+    <script src="/static/app.js"></script>
+  </body>
+</html>
