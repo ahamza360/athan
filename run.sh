@@ -13,25 +13,15 @@ if [ ! -d ".venv" ]; then
   python3 -m venv .venv
 fi
 
-# shellcheck disable=SC1091
 source .venv/bin/activate
-
-pip install -r requirements.txt
-
-if ! command -v mpg123 >/dev/null 2>&1; then
-  echo "Warning: mpg123 not found (mp3 playback will not work)." >&2
-fi
-
-if ! command -v aplay >/dev/null 2>&1; then
-  echo "Warning: aplay not found (wav playback will not work)." >&2
-fi
+pip install -q -r requirements.txt
 
 export MY_MASJID_GUID="${MY_MASJID_GUID:-d244c0ab-cf71-40f3-a1a0-7040689051a6}"
 export ATHAN_TIMEZONE="${ATHAN_TIMEZONE:-Europe/Stockholm}"
 export ATHAN_DATA_DIR="${ATHAN_DATA_DIR:-$ROOT_DIR/data}"
 export ATHAN_AUDIO_DIR="${ATHAN_AUDIO_DIR:-$ROOT_DIR/audio}"
 
-HOST="${ATHAN_HOST:-127.0.0.1}"
-PORT="${ATHAN_PORT:-8080}"
+HOST="${ATHAN_HOST:-0.0.0.0}"
+PORT="${ATHAN_PORT:-8000}"
 
 exec uvicorn app.main:app --host "$HOST" --port "$PORT"

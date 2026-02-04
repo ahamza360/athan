@@ -1,44 +1,56 @@
 # Athan Pi
 
-Python-based athan scheduler for Raspberry Pi running in Docker.
+Python-based athan scheduler for Raspberry Pi.
 
 ## Quick Start
-1. Place audio files in `audio/` (mp3 or wav). Suggested names:
+
+1. Place audio files in `audio/` (mp3 or wav):
    - `fajr.mp3`, `dhuhr.mp3`, `asr.mp3`, `maghrib.mp3`, `isha.mp3`
-   - If missing, the app will use `audio/default.wav` as a fallback.
-   - `audio/long_test.wav` is included for testing the Silent Now button.
-2. Build and run:
+   - Falls back to `audio/default.wav` if specific file is missing
 
+2. Run:
 ```bash
-docker compose up --build
+./run.sh
 ```
 
-3. Open the UI from your LAN:
-
-```text
-http://<raspberrypi-ip>:8000
-```
+3. Access UI at `http://localhost:8000`
 
 ## Configuration
-- `MY_MASJID_GUID`: set in `docker-compose.yml`.
-- `MY_MASJID_BASE_URL`: override provider URL if needed.
-- `ATHAN_SOURCE`: timing source adapter (currently `my_masjid`).
-- `ATHAN_TIMEZONE`: optional IANA timezone override if the API does not provide one.
-- Data persists in `data/settings.json`.
 
-## Health
-- `GET /api/health` returns status, last refresh date, and next prayer.
+Set environment variables in `run.sh` or before running:
+- `MY_MASJID_GUID` - Your masjid ID from mymasjid.ca
+- `ATHAN_TIMEZONE` - IANA timezone (default: Europe/Stockholm)
+
+## Deployment to Raspberry Pi
+
+1. Deploy:
+```bash
+./deploy.sh pi@raspberrypi.local
+```
+
+2. Enable auto-start:
+```bash
+ssh pi@raspberrypi.local
+cd ~/athan
+sudo cp athan.service /etc/systemd/system/
+sudo systemctl enable athan
+sudo systemctl start athan
+```
+
+3. Check status:
+```bash
+sudo systemctl status athan
+```
 
 ## Test Mode
-Use the fake timing source to schedule athan at current time + short intervals.
 
+Schedule prayers at short intervals for testing:
 ```bash
 ./run_test.sh
 ```
 
-Environment overrides:
-- `ATHAN_TEST_DELAY_SECONDS` (default 10)
-- `ATHAN_TEST_STEP_MINUTES` (default 1)
+## API
 
-## Notes
-- The timing source is pluggable. If the API schema changes, update `app/timings/my_masjid.py` or add a new adapter.
+- `GET /api/health` - Status and next prayer time
+- `POST /api/silent` - Stop current audio playback
+

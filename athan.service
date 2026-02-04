@@ -1,0 +1,16 @@
+[Unit]
+Description=Athan Pi Prayer Time Scheduler
+After=network.target sound.target
+
+[Service]
+Type=simple
+User=pi
+WorkingDirectory=/home/pi/athan
+Environment="MY_MASJID_GUID=d244c0ab-cf71-40f3-a1a0-7040689051a6"
+Environment="ATHAN_TIMEZONE=Europe/Stockholm"
+ExecStart=/home/pi/athan/run.sh
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

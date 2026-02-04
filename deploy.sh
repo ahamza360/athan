@@ -1,28 +1,21 @@
 #!/usr/bin/env bash
+set -euo pipefail
 
-# Deployment script for Athan Pi
-# Usage: ./deploy.sh [RPI_IP]
+TARGET="${1:-pi@raspberrypi.local}"
+TARGET_DIR="~/athan"
 
-TARGET_IP="${1:-192.168.0.8}"
-TARGET_DIR="~/Athan"
+echo "🚀 Deploying to $TARGET..."
 
-echo "🚀 Deploying Athan Pi to $TARGET_IP..."
-
-# 1. Sync files (excluding unnecessary ones)
-echo "📦 Syncing files..."
-rsync -avz \
+rsync -avz --delete \
     --exclude '.git' \
     --exclude '.venv' \
     --exclude '__pycache__' \
     --exclude '*.pyc' \
     --exclude '.DS_Store' \
-    ./ "$TARGET_IP:$TARGET_DIR/"
+    --exclude 'data/' \
+    ./ "$TARGET:$TARGET_DIR/"
 
-# 2. Restart container on the Pi
-echo "🐳 Restarting Docker container on the Pi..."
-ssh "$TARGET_IP" "cd $TARGET_DIR && \
-    docker compose down && \
-    docker compose up --build -d"
+echo "📦 Installing dependencies on target..."
+ssh "$TARGET" "cd $TARGET_DIR && ./run.sh &"
 
-echo "✅ Done! Access the UI at http://$TARGET_IP:8000"
-echo "📜 View logs with: ssh $TARGET_IP 'docker logs -f athan-pi'"
+echo "✅ Done! Access at http://$TARGET:8000"
