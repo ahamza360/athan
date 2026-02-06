@@ -17,6 +17,7 @@ class Settings:
     selected_audio: Dict[str, str]
     last_refresh_date: str | None = None
     prayer_volumes: Dict[str, float] | None = None
+    prayer_speeds: Dict[str, float] | None = None
 
 
 class SettingsStore:
@@ -32,6 +33,7 @@ class SettingsStore:
             selected_audio=data.get("selected_audio") or DEFAULT_AUDIO.copy(),
             last_refresh_date=data.get("last_refresh_date"),
             prayer_volumes=data.get("prayer_volumes"),
+            prayer_speeds=data.get("prayer_speeds"),
         )
 
     def save(self, settings: Settings) -> None:

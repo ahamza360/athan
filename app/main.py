@@ -112,6 +112,7 @@ def get_settings() -> Dict:
     return {
         "selected_audio": settings.selected_audio,
         "prayer_volumes": settings.prayer_volumes or {},
+        "prayer_speeds": settings.prayer_speeds or {},
     }
 
 
@@ -127,6 +128,11 @@ def update_settings(payload: Dict) -> Dict:
     if isinstance(prayer_volumes, dict):
         settings.prayer_volumes = settings.prayer_volumes or {}
         settings.prayer_volumes.update(prayer_volumes)
+    
+    prayer_speeds = payload.get("prayer_speeds")
+    if isinstance(prayer_speeds, dict):
+        settings.prayer_speeds = settings.prayer_speeds or {}
+        settings.prayer_speeds.update(prayer_speeds)
 
     settings_store.save(settings)
     if scheduler.state.timings:
@@ -135,6 +141,7 @@ def update_settings(payload: Dict) -> Dict:
     return {
         "selected_audio": settings.selected_audio,
         "prayer_volumes": settings.prayer_volumes or {},
+        "prayer_speeds": settings.prayer_speeds or {},
     }
 
 
@@ -157,7 +164,8 @@ def silent_now() -> Dict:
 @app.post("/api/test-audio")
 def test_audio(payload: Dict) -> Dict:
     prayer = payload.get("prayer")
-    volume = payload.get("volume")
+    volume = payload.get("volume", 1.0)
+    speed = payload.get("speed", 1.0)
     audio_file = payload.get("audio")
     
     if not audio_file:
@@ -167,8 +175,5 @@ def test_audio(payload: Dict) -> Dict:
     if not audio_path.exists():
         return {"status": "error", "message": "Audio file not found"}
     
-    if volume is not None:
-        audio_player.set_volume(volume)
-    
-    audio_player.play(audio_path)
+    audio_player.play(audio_path, speed, volume)
     return {"status": "ok"}

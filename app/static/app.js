@@ -112,16 +112,41 @@ async function loadPrayerSettings() {
         updatePrayerVolume(prayer, e.target.value);
       });
       
+      volumeWrapper.appendChild(volumeSlider);
+      volumeWrapper.appendChild(volumeValue);
+      volumeGroup.appendChild(volumeWrapper);
+      controls.appendChild(volumeGroup);
+      
+      // Speed control
+      const speedGroup = document.createElement("div");
+      speedGroup.className = "control-group";
+      speedGroup.innerHTML = '<label>Speed</label>';
+      
+      const speedSelect = document.createElement("select");
+      const speeds = [1.0, 1.25, 1.5, 1.75, 2.0];
+      for (const s of speeds) {
+        const opt = document.createElement("option");
+        opt.value = s;
+        opt.textContent = s + "x";
+        const spd = settings.prayer_speeds?.[prayer];
+        if (spd !== undefined && spd !== null && Math.abs(spd - s) < 0.01) {
+          opt.selected = true;
+        }
+        speedSelect.appendChild(opt);
+      }
+      speedSelect.addEventListener("change", (e) => {
+        updatePrayerSpeed(prayer, e.target.value);
+      });
+      
+      speedGroup.appendChild(speedSelect);
+      controls.appendChild(speedGroup);
+      
+      // Test button
       const testBtn = document.createElement("button");
       testBtn.className = "btn-test";
       testBtn.textContent = "Test";
       testBtn.addEventListener("click", () => testPrayerAudio(prayer));
-      
-      volumeWrapper.appendChild(volumeSlider);
-      volumeWrapper.appendChild(volumeValue);
-      volumeWrapper.appendChild(testBtn);
-      volumeGroup.appendChild(volumeWrapper);
-      controls.appendChild(volumeGroup);
+      controls.appendChild(testBtn);
       
       row.appendChild(controls);
     }
@@ -155,14 +180,30 @@ async function updatePrayerVolume(prayer, value) {
   });
 }
 
+async function updatePrayerSpeed(prayer, value) {
+  const speed = value ? parseFloat(value) : 1.0;
+  const settings = await fetchJson("/api/settings");
+  const prayer_speeds = settings.prayer_speeds || {};
+  if (speed === 1.0) {
+    delete prayer_speeds[prayer];
+  } else {
+    prayer_speeds[prayer] = speed;
+  }
+  await fetchJson("/api/settings", {
+    method: "POST",
+    body: JSON.stringify({ prayer_speeds }),
+  });
+}
+
 async function testPrayerAudio(prayer) {
   const settings = await fetchJson("/api/settings");
-  const volume = settings.prayer_volumes?.[prayer];
+  const volume = settings.prayer_volumes?.[prayer] || 1.0;
+  const speed = settings.prayer_speeds?.[prayer] || 1.0;
   const audio = settings.selected_audio?.[prayer];
   
   await fetchJson("/api/test-audio", {
     method: "POST",
-    body: JSON.stringify({ prayer, volume, audio }),
+    body: JSON.stringify({ prayer, volume, speed, audio }),
   });
 }
 

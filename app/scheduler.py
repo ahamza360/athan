@@ -69,6 +69,8 @@ class AthanScheduler:
             self.scheduler.remove_job(job.id)
 
     def _schedule_prayers(self, timings: Timings, audio_map: Dict[str, str], prayer_volumes: Dict[str, float]) -> None:
+        settings = self.settings_store.load()
+        prayer_speeds = settings.prayer_speeds or {}
         default_audio = self._find_default_audio()
         for prayer in PRAYERS:
             run_time = timings.times.get(prayer)
@@ -83,20 +85,16 @@ class AthanScheduler:
             if audio_path is None:
                 continue
             
-            prayer_volume = prayer_volumes.get(prayer)
-            logging.info("Scheduling %s at %s -> %s (vol: %s)", 
-                        prayer, run_time.isoformat(), audio_path, prayer_volume)
-            
-            def play_with_volume(path, vol):
-                if vol is not None:
-                    self.audio_player.set_volume(vol)
-                self.audio_player.play(path)
+            prayer_volume = prayer_volumes.get(prayer, 1.0)
+            prayer_speed = prayer_speeds.get(prayer, 1.0)
+            logging.info("Scheduling %s at %s -> %s (vol: %s, speed: %s)", 
+                        prayer, run_time.isoformat(), audio_path, prayer_volume, prayer_speed)
             
             self.scheduler.add_job(
-                play_with_volume,
+                self.audio_player.play,
                 "date",
                 run_date=run_time,
-                args=[audio_path, prayer_volume],
+                args=[audio_path, prayer_speed, prayer_volume],
                 id=f"athan-{prayer}",
                 replace_existing=True,
             )
