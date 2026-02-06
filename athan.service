@@ -4,11 +4,13 @@ After=network.target sound.target
 
 [Service]
 Type=simple
-User=pi
-WorkingDirectory=/home/pi/athan
+User=USER_PLACEHOLDER
+Group=audio
+WorkingDirectory=DIR_PLACEHOLDER
 Environment="MY_MASJID_GUID=d244c0ab-cf71-40f3-a1a0-7040689051a6"
 Environment="ATHAN_TIMEZONE=Europe/Stockholm"
-ExecStart=/home/pi/athan/run.sh
+Environment="XDG_RUNTIME_DIR=/run/user/1000"
+ExecStart=DIR_PLACEHOLDER/run.sh
 Restart=always
 RestartSec=10
 

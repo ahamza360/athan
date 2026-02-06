@@ -1,56 +1,66 @@
 # Athan Pi
 
-Python-based athan scheduler for Raspberry Pi.
+Prayer time scheduler for Raspberry Pi with web UI.
+
+## Features
+
+- Automatic prayer time scheduling from mymasjid.ca
+- Per-prayer audio selection, volume, and speed control
+- Custom Fajr time override
+- Modern responsive web interface (light/dark mode)
 
 ## Quick Start
 
-1. Place audio files in `audio/` (mp3 or wav):
-   - `fajr.mp3`, `dhuhr.mp3`, `asr.mp3`, `maghrib.mp3`, `isha.mp3`
-   - Falls back to `audio/default.wav` if specific file is missing
-
-2. Run:
 ```bash
 ./run.sh
 ```
 
-3. Access UI at `http://localhost:8000`
+Access UI at `http://localhost:8000`
+
+## Audio Files
+
+Place audio files in `audio/` directory (mp3 or wav):
+- `fajr.mp3`, `dhuhr.mp3`, `asr.mp3`, `maghrib.mp3`, `isha.mp3`
+- Falls back to `default.wav` if specific file is missing
 
 ## Configuration
 
-Set environment variables in `run.sh` or before running:
+Set in `run.sh` or as environment variables:
 - `MY_MASJID_GUID` - Your masjid ID from mymasjid.ca
 - `ATHAN_TIMEZONE` - IANA timezone (default: Europe/Stockholm)
 
-## Deployment to Raspberry Pi
+## Raspberry Pi Deployment
 
-1. Deploy:
+1. Install audio player:
+```bash
+sudo apt install mpg123 ffmpeg
+```
+
+2. Deploy files:
 ```bash
 ./deploy.sh pi@raspberrypi.local
 ```
 
-2. Enable auto-start:
+3. On the Pi, install and start:
 ```bash
-ssh pi@raspberrypi.local
 cd ~/athan
-sudo cp athan.service /etc/systemd/system/
-sudo systemctl enable athan
-sudo systemctl start athan
+./ctl.sh install
+./ctl.sh start
 ```
 
-3. Check status:
-```bash
-sudo systemctl status athan
-```
+## Service Control
 
-## Test Mode
-
-Schedule prayers at short intervals for testing:
 ```bash
-./run_test.sh
+./ctl.sh start   # Start service
+./ctl.sh stop    # Stop service
+./ctl.sh status  # Check status
+./ctl.sh logs    # View logs
 ```
 
 ## API
 
-- `GET /api/health` - Status and next prayer time
-- `POST /api/silent` - Stop current audio playback
-
+- `GET /api/timings` - Prayer times
+- `GET/POST /api/settings` - Audio settings
+- `GET /api/audios` - List audio files
+- `POST /api/test-audio` - Test playback
+- `POST /api/silent` - Stop audio

@@ -16,64 +16,48 @@ class AudioPlayer:
             logging.warning(f"Audio file not found: {path}")
             return
         
-        # Stop any current playback first
+        logging.info(f"Playing: {path} (vol={volume}, speed={speed})")
         self.stop()
         
         with self._lock:
             try:
                 play_path = path
                 
-                # If speed or volume is not default, use ffmpeg to process audio
                 if speed != 1.0 or volume != 1.0:
                     try:
                         temp = NamedTemporaryFile(delete=False, suffix='.mp3')
                         temp.close()
                         self._temp_file = temp.name
                         
-                        # Build filter string
                         filters = []
                         if speed != 1.0:
                             filters.append(f'atempo={speed}')
                         if volume != 1.0:
                             filters.append(f'volume={volume}')
                         
-                        filter_str = ','.join(filters)
-                        
-                        logging.info(f"Processing audio: speed={speed}x, volume={volume}")
                         result = subprocess.run([
                             'ffmpeg', '-i', str(path),
-                            '-filter:a', filter_str,
+                            '-filter:a', ','.join(filters),
                             '-y', self._temp_file
                         ], capture_output=True, timeout=10)
                         
                         if result.returncode == 0:
                             play_path = Path(self._temp_file)
                         else:
-                            logging.warning("Audio processing failed, using original")
-                            self._cleanup_temp_unlocked()
+                            self._cleanup_temp()
                     except Exception as e:
                         logging.warning(f"Audio processing failed: {e}")
-                        self._cleanup_temp_unlocked()
+                        self._cleanup_temp()
                 
-                logging.info(f"Playing: {play_path}")
-                
-                # Use ffplay for audio playback (works on Raspberry Pi)
+                logging.info(f"Playing processed: {play_path}")
                 self._current_process = subprocess.Popen([
-                    'ffplay', '-nodisp', '-autoexit', str(play_path)
+                    'mpg123', '-q', str(play_path)
                 ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                
-                logging.info("Audio started")
             except Exception as e:
                 logging.error(f"Failed to play: {e}")
-                self._cleanup_temp_unlocked()
-                
-                logging.info("Audio started")
-            except Exception as e:
-                logging.error(f"Failed to play: {e}")
-                self._cleanup_temp_unlocked()
+                self._cleanup_temp()
 
-    def _cleanup_temp_unlocked(self) -> None:
-        """Cleanup temp file without acquiring lock (must be called within lock)"""
+    def _cleanup_temp(self) -> None:
         if self._temp_file:
             try:
                 os.unlink(self._temp_file)
@@ -86,14 +70,9 @@ class AudioPlayer:
             if self._current_process:
                 try:
                     self._current_process.terminate()
-                    try:
-                        self._current_process.wait(timeout=2)
-                    except subprocess.TimeoutExpired:
-                        self._current_process.kill()
-                        self._current_process.wait()
-                except Exception as e:
-                    logging.debug(f"Error stopping audio: {e}")
+                    self._current_process.wait(timeout=2)
+                except:
+                    self._current_process.kill()
                 finally:
                     self._current_process = None
-            
-            self._cleanup_temp_unlocked()
+            self._cleanup_temp()

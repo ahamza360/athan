@@ -15,5 +15,8 @@ rsync -avz --delete \
     --exclude 'data/' \
     ./ "$TARGET:$TARGET_DIR/"
 
-echo "📦 Installing dependencies on target..."
-ssh "$TARGET" "cd $TARGET_DIR"
+echo "📦 Setting up venv and installing dependencies..."
+ssh "$TARGET" "cd $TARGET_DIR && python3 -m venv .venv && .venv/bin/pip install -r requirements.txt"
+
+echo "✅ Done! Run on Pi:"
+echo "   cd ~/athan && ./ctl.sh install && ./ctl.sh start"
