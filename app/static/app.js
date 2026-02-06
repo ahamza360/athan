@@ -34,7 +34,14 @@ async function loadTimings() {
     const timeEl = document.getElementById(`time-${prayer}`);
     if (timeEl) {
       const time = data.times?.[prayer];
-      timeEl.textContent = formatTime(time);
+      let timeText = formatTime(time);
+      
+      // For Fajr, show both scheduled and actual if different
+      if (prayer === "Fajr" && data.actual_fajr && data.actual_fajr !== time) {
+        timeText = `${formatTime(time)} (actual: ${formatTime(data.actual_fajr)})`;
+      }
+      
+      timeEl.textContent = timeText;
     }
   }
 }
@@ -211,8 +218,36 @@ async function silentNow() {
   await fetchJson("/api/silent", { method: "POST" });
 }
 
+async function loadCustomFajr() {
+  const settings = await fetchJson("/api/settings");
+  if (settings.custom_fajr_time) {
+    document.getElementById("customFajrInput").value = settings.custom_fajr_time;
+  }
+}
+
+async function saveCustomFajr() {
+  const time = document.getElementById("customFajrInput").value;
+  if (!time) return;
+  await fetchJson("/api/settings", {
+    method: "POST",
+    body: JSON.stringify({ custom_fajr_time: time }),
+  });
+  await loadTimings();
+}
+
+async function clearCustomFajr() {
+  document.getElementById("customFajrInput").value = "";
+  await fetchJson("/api/settings", {
+    method: "POST",
+    body: JSON.stringify({ custom_fajr_time: null }),
+  });
+  await loadTimings();
+}
+
 function bindActions() {
   document.getElementById("silentBtn").addEventListener("click", silentNow);
+  document.getElementById("saveFajrBtn").addEventListener("click", saveCustomFajr);
+  document.getElementById("clearFajrBtn").addEventListener("click", clearCustomFajr);
 }
 
 bindActions();
@@ -223,5 +258,6 @@ setInterval(updateCurrentTime, 1000);
 (async () => {
   await loadPrayerSettings();
   await loadTimings();
+  await loadCustomFajr();
   setInterval(loadTimings, 60000);
 })();

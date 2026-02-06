@@ -21,6 +21,7 @@ class ScheduleState:
     timings: Timings | None = None
     next_prayer: str | None = None
     next_time: datetime | None = None
+    actual_fajr: datetime | None = None
 
 
 class AthanScheduler:
@@ -56,6 +57,13 @@ class AthanScheduler:
             self._schedule_retry()
             return
 
+        # Store actual Fajr before applying custom
+        self.state.actual_fajr = timings.times.get("Fajr")
+
+        # Apply custom Fajr time if set
+        if settings.custom_fajr_time:
+            self._apply_custom_fajr(timings, settings.custom_fajr_time)
+
         self.state.timings = timings
         self._clear_jobs()
         self._schedule_prayers(timings, settings.selected_audio, settings.prayer_volumes or {})
@@ -63,6 +71,27 @@ class AthanScheduler:
         self._update_next_prayer(timings)
         settings.last_refresh_date = today.isoformat()
         self.settings_store.save(settings)
+
+    def _apply_custom_fajr(self, timings: Timings, custom_time_str: str) -> None:
+        try:
+            h, m = map(int, custom_time_str.split(":"))
+            tzinfo = self._get_tzinfo(timings)
+            custom_time = datetime.combine(timings.date, time(h, m), tzinfo=tzinfo)
+            
+            actual_fajr = timings.times.get("Fajr")
+            sunrise = timings.times.get("Sunrise")
+            
+            if not actual_fajr or not sunrise:
+                return
+            
+            # Validation: custom time must be between actual Fajr and Sunrise
+            if actual_fajr <= custom_time < sunrise:
+                logging.info(f"Applying custom Fajr: {custom_time.isoformat()}")
+                timings.times["Fajr"] = custom_time
+            else:
+                logging.warning(f"Custom Fajr {custom_time.isoformat()} is not between actual Fajr {actual_fajr.isoformat()} and Sunrise {sunrise.isoformat()}, using actual Fajr")
+        except Exception as exc:
+            logging.error(f"Failed to parse custom Fajr time '{custom_time_str}': {exc}")
 
     def _clear_jobs(self) -> None:
         for job in self.scheduler.get_jobs():

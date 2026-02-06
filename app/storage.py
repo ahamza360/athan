@@ -18,6 +18,7 @@ class Settings:
     last_refresh_date: str | None = None
     prayer_volumes: Dict[str, float] | None = None
     prayer_speeds: Dict[str, float] | None = None
+    custom_fajr_time: str | None = None
 
 
 class SettingsStore:
@@ -34,6 +35,7 @@ class SettingsStore:
             last_refresh_date=data.get("last_refresh_date"),
             prayer_volumes=data.get("prayer_volumes"),
             prayer_speeds=data.get("prayer_speeds"),
+            custom_fajr_time=data.get("custom_fajr_time"),
         )
 
     def save(self, settings: Settings) -> None:

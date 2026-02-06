@@ -184,6 +184,20 @@ select {
   margin: 0;
 }
 
+.fajr-control {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.fajr-control input[type="time"] {
+  padding: 8px;
+  border-radius: 8px;
+  border: 1px solid #cfd6d0;
+  font-size: 0.95rem;
+}
+
 .prayer-settings {
   display: flex;
   flex-direction: column;

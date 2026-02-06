@@ -86,13 +86,19 @@ def get_timings() -> Dict:
     if upcoming:
         next_prayer, next_time = sorted(upcoming, key=lambda x: x[1])[0]
 
-    return {
+    result = {
         "date": timings.date.isoformat(),
         "timezone": timings.timezone,
         "times": {k: v.isoformat() for k, v in timings.times.items()},
         "next_prayer": next_prayer,
         "next_time": next_time.isoformat() if next_time else None,
     }
+    
+    # Add actual Fajr if different from scheduled Fajr
+    if scheduler.state.actual_fajr:
+        result["actual_fajr"] = scheduler.state.actual_fajr.isoformat()
+    
+    return result
 
 
 @app.get("/api/health")
@@ -113,6 +119,7 @@ def get_settings() -> Dict:
         "selected_audio": settings.selected_audio,
         "prayer_volumes": settings.prayer_volumes or {},
         "prayer_speeds": settings.prayer_speeds or {},
+        "custom_fajr_time": settings.custom_fajr_time,
     }
 
 
@@ -133,6 +140,11 @@ def update_settings(payload: Dict) -> Dict:
     if isinstance(prayer_speeds, dict):
         settings.prayer_speeds = settings.prayer_speeds or {}
         settings.prayer_speeds.update(prayer_speeds)
+    
+    if "custom_fajr_time" in payload:
+        custom_fajr_time = payload.get("custom_fajr_time")
+        if custom_fajr_time is None or isinstance(custom_fajr_time, str):
+            settings.custom_fajr_time = custom_fajr_time
 
     settings_store.save(settings)
     if scheduler.state.timings:
@@ -142,6 +154,7 @@ def update_settings(payload: Dict) -> Dict:
         "selected_audio": settings.selected_audio,
         "prayer_volumes": settings.prayer_volumes or {},
         "prayer_speeds": settings.prayer_speeds or {},
+        "custom_fajr_time": settings.custom_fajr_time,
     }
 
 
