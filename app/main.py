@@ -36,6 +36,7 @@ app.mount("/static", StaticFiles(directory=Path(__file__).parent / "static"), na
 
 settings_store = SettingsStore(DATA_DIR / "settings.json")
 audio_player = AudioPlayer()
+
 if SOURCE == "my_masjid":
     source = MyMasjidSource(
         MyMasjidConfig(guid_id=GUID_ID, base_url=BASE_URL, user_agent=USER_AGENT, timezone=TIMEZONE)
@@ -108,19 +109,33 @@ def health() -> Dict:
 @app.get("/api/settings")
 def get_settings() -> Dict:
     settings = settings_store.load()
-    return {"selected_audio": settings.selected_audio}
+    return {
+        "selected_audio": settings.selected_audio,
+        "prayer_volumes": settings.prayer_volumes or {},
+    }
 
 
 @app.post("/api/settings")
 def update_settings(payload: Dict) -> Dict:
     settings = settings_store.load()
+    
     selected_audio = payload.get("selected_audio")
     if isinstance(selected_audio, dict):
         settings.selected_audio = selected_audio
-        settings_store.save(settings)
-        if scheduler.state.timings:
-            scheduler.refresh_schedule()
-    return {"selected_audio": settings.selected_audio}
+    
+    prayer_volumes = payload.get("prayer_volumes")
+    if isinstance(prayer_volumes, dict):
+        settings.prayer_volumes = settings.prayer_volumes or {}
+        settings.prayer_volumes.update(prayer_volumes)
+
+    settings_store.save(settings)
+    if scheduler.state.timings:
+        scheduler.refresh_schedule()
+    
+    return {
+        "selected_audio": settings.selected_audio,
+        "prayer_volumes": settings.prayer_volumes or {},
+    }
 
 
 @app.get("/api/audios")
@@ -136,4 +151,24 @@ def list_audios() -> Dict:
 @app.post("/api/silent")
 def silent_now() -> Dict:
     scheduler.stop_current_audio()
+    return {"status": "ok"}
+
+
+@app.post("/api/test-audio")
+def test_audio(payload: Dict) -> Dict:
+    prayer = payload.get("prayer")
+    volume = payload.get("volume")
+    audio_file = payload.get("audio")
+    
+    if not audio_file:
+        return {"status": "error", "message": "No audio file selected"}
+    
+    audio_path = AUDIO_DIR / audio_file
+    if not audio_path.exists():
+        return {"status": "error", "message": "Audio file not found"}
+    
+    if volume is not None:
+        audio_player.set_volume(volume)
+    
+    audio_player.play(audio_path)
     return {"status": "ok"}

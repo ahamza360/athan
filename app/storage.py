@@ -16,6 +16,7 @@ DEFAULT_AUDIO = {
 class Settings:
     selected_audio: Dict[str, str]
     last_refresh_date: str | None = None
+    prayer_volumes: Dict[str, float] | None = None
 
 
 class SettingsStore:
@@ -27,9 +28,11 @@ class SettingsStore:
             return Settings(selected_audio=DEFAULT_AUDIO.copy())
         with self.path.open("r", encoding="utf-8") as f:
             data = json.load(f)
-        selected_audio = data.get("selected_audio") or DEFAULT_AUDIO.copy()
-        last_refresh_date = data.get("last_refresh_date")
-        return Settings(selected_audio=selected_audio, last_refresh_date=last_refresh_date)
+        return Settings(
+            selected_audio=data.get("selected_audio") or DEFAULT_AUDIO.copy(),
+            last_refresh_date=data.get("last_refresh_date"),
+            prayer_volumes=data.get("prayer_volumes"),
+        )
 
     def save(self, settings: Settings) -> None:
         self.path.parent.mkdir(parents=True, exist_ok=True)

@@ -11,11 +11,16 @@ class AudioPlayer:
         self._lock = Lock()
         self._initialized = False
 
+    def set_volume(self, volume: float) -> None:
+        """Set volume (0.0 to 1.0)"""
+        volume = max(0.0, min(1.0, volume))
+        if self._ensure_init():
+            pygame.mixer.music.set_volume(volume)
+
     def _ensure_init(self) -> bool:
         if self._initialized:
             return True
         try:
-            # Try real audio first, fall back to dummy only if needed
             pygame.mixer.init()
             self._initialized = True
             return True

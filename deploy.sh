@@ -16,6 +16,4 @@ rsync -avz --delete \
     ./ "$TARGET:$TARGET_DIR/"
 
 echo "📦 Installing dependencies on target..."
-ssh "$TARGET" "cd $TARGET_DIR && ./run.sh &"
-
-echo "✅ Done! Access at http://$TARGET:8000"
+ssh "$TARGET" "cd $TARGET_DIR"

@@ -55,9 +55,10 @@ class AthanScheduler:
             logging.error("Failed to fetch timings: %s", exc)
             self._schedule_retry()
             return
+
         self.state.timings = timings
         self._clear_jobs()
-        self._schedule_prayers(timings, settings.selected_audio)
+        self._schedule_prayers(timings, settings.selected_audio, settings.prayer_volumes or {})
         self._schedule_next_refresh(timings)
         self._update_next_prayer(timings)
         settings.last_refresh_date = today.isoformat()
@@ -67,7 +68,7 @@ class AthanScheduler:
         for job in self.scheduler.get_jobs():
             self.scheduler.remove_job(job.id)
 
-    def _schedule_prayers(self, timings: Timings, audio_map: Dict[str, str]) -> None:
+    def _schedule_prayers(self, timings: Timings, audio_map: Dict[str, str], prayer_volumes: Dict[str, float]) -> None:
         default_audio = self._find_default_audio()
         for prayer in PRAYERS:
             run_time = timings.times.get(prayer)
@@ -81,12 +82,21 @@ class AthanScheduler:
                 audio_path = default_audio
             if audio_path is None:
                 continue
-            logging.info("Scheduling %s at %s -> %s", prayer, run_time.isoformat(), audio_path)
+            
+            prayer_volume = prayer_volumes.get(prayer)
+            logging.info("Scheduling %s at %s -> %s (vol: %s)", 
+                        prayer, run_time.isoformat(), audio_path, prayer_volume)
+            
+            def play_with_volume(path, vol):
+                if vol is not None:
+                    self.audio_player.set_volume(vol)
+                self.audio_player.play(path)
+            
             self.scheduler.add_job(
-                self.audio_player.play,
+                play_with_volume,
                 "date",
                 run_date=run_time,
-                args=[audio_path],
+                args=[audio_path, prayer_volume],
                 id=f"athan-{prayer}",
                 replace_existing=True,
             )
