@@ -57,16 +57,10 @@ class AudioPlayer:
                 
                 logging.info(f"Playing: {play_path}")
                 
-                # Use afplay on macOS
-                if os.path.exists('/usr/bin/afplay'):
-                    self._current_process = subprocess.Popen([
-                        'afplay', str(play_path)
-                    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
-                else:
-                    # Fallback to ffplay
-                    self._current_process = subprocess.Popen([
-                        'ffplay', '-nodisp', '-autoexit', str(play_path)
-                    ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                # Use ffplay for audio playback (works on Raspberry Pi)
+                self._current_process = subprocess.Popen([
+                    'ffplay', '-nodisp', '-autoexit', str(play_path)
+                ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
                 
                 logging.info("Audio started")
             except Exception as e:
