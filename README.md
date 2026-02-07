@@ -2,6 +2,8 @@
 
 Prayer time scheduler for Raspberry Pi that automatically plays the call to prayer (Athan) at correct times with web-based configuration.
 
+![Athan Pi Interface](athan.png)
+
 ## Features
 
 - **Automatic Scheduling** - Fetches prayer times from my-masjid.com API
