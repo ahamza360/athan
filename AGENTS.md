@@ -394,7 +394,8 @@ cd ~/athan
 - **python-dateutil** (2.9.0) - Date/time utilities
 
 ### System
-- **ffmpeg** - Audio processing and playback
+- **ffmpeg** - Audio processing (speed/volume filters)
+- **mpg123** - Audio playback
 - **systemd** - Service management (production)
 - **Python 3.12+** - Required for modern type hints
 
@@ -434,9 +435,10 @@ DEFAULT_AUDIO = {
 
 ### Audio Not Playing
 - Check audio file exists in `audio/` directory
-- Verify ffmpeg is installed: `which ffmpeg`
+- Verify ffmpeg and mpg123 are installed: `which ffmpeg mpg123`
 - Check logs: `./ctl.sh logs`
-- Test manually: `ffmpeg -nodisp -autoexit audio/fajr.mp3`
+- Test manually: `mpg123 audio/fajr.mp3`
+- Check audio output: `aplay -l` (list audio devices)
 
 ### Schedule Not Updating
 - Check MyMasjid API connectivity

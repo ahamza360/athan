@@ -29,8 +29,8 @@
 - No build tools or frameworks
 
 ### Audio Processing
-- **ffmpeg** - Audio manipulation (speed/volume)
-- **mpg123** - Audio playback (fallback)
+- **ffmpeg** - Audio processing (speed/volume filters)
+- **mpg123** - Audio playback
 
 ## Project Structure
 

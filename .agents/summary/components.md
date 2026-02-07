@@ -140,7 +140,7 @@ class ScheduleState:
    - Use ffmpeg to apply filters
    - Play processed file
 4. Otherwise play original file directly
-5. Spawn subprocess (ffmpeg or mpg123)
+5. Spawn subprocess (mpg123)
 6. Clean up temporary files
 
 **Thread Safety:**
@@ -152,8 +152,8 @@ class ScheduleState:
 - WAV (fallback)
 
 **External Dependencies:**
-- `ffmpeg` - Audio processing and playback
-- `mpg123` - Fallback player
+- `ffmpeg` - Audio processing (speed/volume adjustments)
+- `mpg123` - Audio playback
 
 ---
 

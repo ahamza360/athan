@@ -45,9 +45,18 @@ class AthanScheduler:
         if not self.scheduler.running:
             self.scheduler.start()
         self.refresh_schedule()
+    
+    def shutdown(self) -> None:
+        """Gracefully shutdown the scheduler"""
+        logging.info("Shutting down scheduler")
+        self.audio_player.stop()
+        if self.scheduler.running:
+            self.scheduler.shutdown(wait=True)
 
     def refresh_schedule(self) -> None:
         logging.info("Refreshing schedule")
+        self._clear_jobs()  # Clear jobs before fetching to avoid duplicates
+        
         settings = self.settings_store.load()
         today = self._today_in_zone()
         try:
@@ -65,7 +74,6 @@ class AthanScheduler:
             self._apply_custom_fajr(timings, settings.custom_fajr_time)
 
         self.state.timings = timings
-        self._clear_jobs()
         self._schedule_prayers(timings, settings.selected_audio, settings.prayer_volumes or {})
         self._schedule_next_refresh(timings)
         self._update_next_prayer(timings)
@@ -74,7 +82,16 @@ class AthanScheduler:
 
     def _apply_custom_fajr(self, timings: Timings, custom_time_str: str) -> None:
         try:
-            h, m = map(int, custom_time_str.split(":"))
+            parts = custom_time_str.split(":")
+            if len(parts) != 2:
+                logging.error(f"Invalid custom Fajr format '{custom_time_str}': must be HH:MM")
+                return
+            
+            h, m = map(int, parts)
+            if not (0 <= h < 24 and 0 <= m < 60):
+                logging.error(f"Invalid custom Fajr time '{custom_time_str}': hours must be 0-23, minutes 0-59")
+                return
+            
             tzinfo = self._get_tzinfo(timings)
             custom_time = datetime.combine(timings.date, time(h, m), tzinfo=tzinfo)
             
@@ -82,6 +99,7 @@ class AthanScheduler:
             sunrise = timings.times.get("Sunrise")
             
             if not actual_fajr or not sunrise:
+                logging.warning("Cannot apply custom Fajr: missing Fajr or Sunrise time")
                 return
             
             # Validation: custom time must be between actual Fajr and Sunrise
@@ -90,8 +108,10 @@ class AthanScheduler:
                 timings.times["Fajr"] = custom_time
             else:
                 logging.warning(f"Custom Fajr {custom_time.isoformat()} is not between actual Fajr {actual_fajr.isoformat()} and Sunrise {sunrise.isoformat()}, using actual Fajr")
-        except Exception as exc:
+        except ValueError as exc:
             logging.error(f"Failed to parse custom Fajr time '{custom_time_str}': {exc}")
+        except Exception as exc:
+            logging.error(f"Unexpected error applying custom Fajr time '{custom_time_str}': {exc}")
 
     def _clear_jobs(self) -> None:
         for job in self.scheduler.get_jobs():

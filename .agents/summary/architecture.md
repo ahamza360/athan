@@ -40,7 +40,8 @@ graph TB
     
     subgraph "External"
         MASJID_API[my-masjid.com API]
-        FFMPEG[ffmpeg/mpg123]
+        FFMPEG[ffmpeg - processing]
+        MPG123[mpg123 - playback]
         FS[File System]
     end
     
@@ -152,7 +153,7 @@ graph LR
 ### Process Model
 - Single FastAPI process with Uvicorn
 - Background scheduler thread
-- Subprocess spawned for each audio playback (ffmpeg/mpg123)
+- Subprocess spawned for audio processing (ffmpeg) and playback (mpg123)
 
 ## Error Handling Strategy
 

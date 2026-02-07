@@ -17,9 +17,10 @@ class AudioPlayer:
             return
         
         logging.info(f"Playing: {path} (vol={volume}, speed={speed})")
-        self.stop()
         
         with self._lock:
+            self._stop_internal()
+            
             try:
                 play_path = path
                 
@@ -50,12 +51,31 @@ class AudioPlayer:
                         self._cleanup_temp()
                 
                 logging.info(f"Playing processed: {play_path}")
+                
+                # Use mpg123 for playback (ffmpeg is for processing only)
                 self._current_process = subprocess.Popen([
                     'mpg123', '-q', str(play_path)
                 ], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+                    
             except Exception as e:
                 logging.error(f"Failed to play: {e}")
                 self._cleanup_temp()
+                raise
+
+    def _stop_internal(self) -> None:
+        """Internal stop without acquiring lock (caller must hold lock)"""
+        if self._current_process:
+            try:
+                self._current_process.terminate()
+                self._current_process.wait(timeout=2)
+            except:
+                try:
+                    self._current_process.kill()
+                except:
+                    pass
+            finally:
+                self._current_process = None
+        self._cleanup_temp()
 
     def _cleanup_temp(self) -> None:
         if self._temp_file:
@@ -67,12 +87,4 @@ class AudioPlayer:
 
     def stop(self) -> None:
         with self._lock:
-            if self._current_process:
-                try:
-                    self._current_process.terminate()
-                    self._current_process.wait(timeout=2)
-                except:
-                    self._current_process.kill()
-                finally:
-                    self._current_process = None
-            self._cleanup_temp()
+            self._stop_internal()

@@ -157,10 +157,7 @@ https://time.my-masjid.com/api/TimingsInfoScreen/OneWeekMultiSalahTimings
 
 ### ffmpeg
 **Purpose:** Audio processing and playback  
-**Usage:**
-- Apply speed adjustments (`atempo` filter)
-- Apply volume adjustments (`volume` filter)
-- Play audio files
+**Usage:** Apply speed/volume filters, play audio files
 
 **Installation:**
 ```bash
@@ -169,26 +166,29 @@ sudo apt install ffmpeg
 
 **Command Examples:**
 ```bash
-# Process and play with adjustments
+# Process audio with adjustments
 ffmpeg -i input.mp3 -filter:a "atempo=1.2,volume=1.5" output.mp3
-ffmpeg -nodisp -autoexit output.mp3
 
-# Play directly
-ffmpeg -nodisp -autoexit input.mp3
+# Used for processing only, not playback
 ```
 
 ---
 
 ### mpg123
-**Purpose:** Fallback audio player  
-**Usage:** Play audio if ffmpeg unavailable  
+**Purpose:** Audio playback  
+**Usage:** Play processed or original audio files
 
 **Installation:**
 ```bash
 sudo apt install mpg123
 ```
 
-**Note:** Currently not actively used; ffmpeg is primary player
+**Command Example:**
+```bash
+mpg123 -q audio.mp3
+```
+
+**Note:** Primary player for Raspberry Pi. ffmpeg is used only for audio processing (filters).
 
 ---
 

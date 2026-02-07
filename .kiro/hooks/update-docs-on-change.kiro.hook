@@ -1,0 +1,20 @@
+{
+  "enabled": true,
+  "name": "Update Docs on Source Change",
+  "description": "When Python or JavaScript source files are edited, prompts the agent to update relevant documentation in README.md or .agents/summary/ folder",
+  "version": "1",
+  "when": {
+    "type": "fileEdited",
+    "patterns": [
+      "*.py",
+      "*.js",
+      "*.html",
+      "requirements.txt",
+      "*.sh"
+    ]
+  },
+  "then": {
+    "type": "askAgent",
+    "prompt": "A source file was just edited. Review the changes and determine if any documentation needs to be updated. If the change affects functionality, APIs, configuration, or usage patterns, update the relevant documentation in README.md or the .agents/summary/ folder (particularly AGENTS.md for significant architectural changes). Only update docs if the code change is meaningful enough to warrant it - skip minor refactors or formatting changes."
+  }
+}

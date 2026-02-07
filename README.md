@@ -88,7 +88,7 @@ cd ~/athan
 
 - **Backend:** Python 3.12, FastAPI, APScheduler
 - **Frontend:** Vanilla JavaScript, Tailwind CSS
-- **Audio:** ffmpeg for processing and playback
+- **Audio:** ffmpeg for processing, mpg123 for playback
 - **Deployment:** systemd service on Raspberry Pi
 
 ## Development

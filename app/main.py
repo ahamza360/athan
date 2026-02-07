@@ -126,6 +126,7 @@ def get_settings() -> Dict:
 @app.post("/api/settings")
 def update_settings(payload: Dict) -> Dict:
     settings = settings_store.load()
+    needs_reschedule = False
     
     selected_audio = payload.get("selected_audio")
     if isinstance(selected_audio, dict):
@@ -142,12 +143,17 @@ def update_settings(payload: Dict) -> Dict:
         settings.prayer_speeds.update(prayer_speeds)
     
     if "custom_fajr_time" in payload:
+        old_custom = settings.custom_fajr_time
         custom_fajr_time = payload.get("custom_fajr_time")
         if custom_fajr_time is None or isinstance(custom_fajr_time, str):
             settings.custom_fajr_time = custom_fajr_time
+            if old_custom != custom_fajr_time:
+                needs_reschedule = True
 
     settings_store.save(settings)
-    if scheduler.state.timings:
+    
+    # Only refresh schedule if custom Fajr time changed
+    if needs_reschedule and scheduler.state.timings:
         scheduler.refresh_schedule()
     
     return {
