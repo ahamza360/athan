@@ -150,8 +150,8 @@ def stop() -> None
 ```
 
 **Audio Processing:**
-- Speed/volume adjustments: Creates temp file with ffmpeg filters
-- Direct playback: Uses ffmpeg without processing
+- Speed adjustments: Processed once with ffmpeg, cached in `audio/.processed/`
+- Volume adjustments: Applied natively by mpg123 in real-time (no caching)
 - Thread safety: Uses `threading.Lock`
 
 ---
@@ -249,9 +249,13 @@ class Timings:
 3. Gets audio file, volume, speed
 4. Calls `AudioPlayer.play()`
 5. AudioPlayer stops any current playback
-6. If adjustments needed: ffmpeg processes audio to temp file
-7. Plays audio (processed or original)
-8. On failure: Schedules retry in 30 seconds
+6. If speed adjustment needed:
+   - Check if cached processed file exists
+   - If not: Process with ffmpeg and cache to `audio/.processed/`
+   - Use cached file for playback
+7. Apply volume natively with mpg123 (no preprocessing)
+8. Play audio
+9. On failure: Schedules retry in 30 seconds
 
 ### Custom Fajr Override
 1. User sets custom Fajr time (HH:MM) in UI
@@ -394,8 +398,8 @@ cd ~/athan
 - **python-dateutil** (2.9.0) - Date/time utilities
 
 ### System
-- **ffmpeg** - Audio processing (speed/volume filters)
-- **mpg123** - Audio playback
+- **ffmpeg** - Audio processing (speed adjustments only)
+- **mpg123** - Audio playback (with native volume control)
 - **systemd** - Service management (production)
 - **Python 3.12+** - Required for modern type hints
 

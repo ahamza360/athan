@@ -8,7 +8,7 @@ Prayer time scheduler for Raspberry Pi that automatically plays the call to pray
 - **Per-Prayer Customization** - Individual audio file, volume (0-200%), and speed (0.5x-2.0x) control
 - **Custom Fajr Time** - Override Fajr time with custom HH:MM setting
 - **Modern Web UI** - Responsive interface with light/dark mode
-- **Audio Processing** - ffmpeg-powered speed and volume adjustments
+- **Audio Processing** - Speed adjustments cached, volume applied in real-time
 - **Reliable Operation** - Automatic retry on failure, daily midnight refresh
 
 ## Quick Start
@@ -30,6 +30,7 @@ Access UI at `http://localhost:8000`
 Place audio files in `audio/` directory (mp3 or wav):
 - `fajr.mp3`, `dhuhr.mp3`, `asr.mp3`, `maghrib.mp3`, `isha.mp3`
 - Falls back to `default.wav` if specific file is missing
+- Speed-adjusted files cached in `audio/.processed/` (auto-created)
 
 ## Configuration
 
@@ -88,7 +89,7 @@ cd ~/athan
 
 - **Backend:** Python 3.12, FastAPI, APScheduler
 - **Frontend:** Vanilla JavaScript, Tailwind CSS
-- **Audio:** ffmpeg for processing, mpg123 for playback
+- **Audio:** ffmpeg for speed processing, mpg123 for playback with native volume
 - **Deployment:** systemd service on Raspberry Pi
 
 ## Development
