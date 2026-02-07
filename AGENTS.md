@@ -58,12 +58,12 @@ Athan/
 
 ```mermaid
 graph TB
-    subgraph "Presentation"
+    subgraph "Presentation Layer"
         UI[Web UI<br/>HTML/JS]
     end
     
-    subgraph "API"
-        API[FastAPI<br/>9 Endpoints]
+    subgraph "API Layer"
+        FASTAPI[FastAPI<br/>9 Endpoints]
     end
     
     subgraph "Business Logic"
@@ -71,20 +71,20 @@ graph TB
         AUDIO[AudioPlayer]
     end
     
-    subgraph "Data"
+    subgraph "Data Layer"
         STORE[SettingsStore]
         TIMING[TimingSource]
     end
     
-    subgraph "External"
+    subgraph "External Services"
         MASJID[my-masjid.com]
         FFMPEG[ffmpeg]
     end
     
-    UI --> API
-    API --> SCHED
-    API --> AUDIO
-    API --> STORE
+    UI --> FASTAPI
+    FASTAPI --> SCHED
+    FASTAPI --> AUDIO
+    FASTAPI --> STORE
     SCHED --> TIMING
     SCHED --> AUDIO
     TIMING --> MASJID
