@@ -17,3 +17,7 @@ data/*.json
 # IDEs
 .vscode/
 .idea/
+
+# Kiro CLI
+.kiro/
+.agents/
