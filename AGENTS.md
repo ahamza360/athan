@@ -41,7 +41,7 @@ Athan/
 │       ├── base.py          # Abstract interfaces
 │       ├── my_masjid.py     # my-masjid.com API integration
 │       └── fake.py          # Test/mock source
-├── audio/                   # Audio files (.mp3, .wav)
+├── audio/                   # Audio files (.mp3)
 ├── data/                    # Runtime data (settings.json)
 ├── .agents/summary/         # Detailed documentation
 ├── run.sh                   # Development launcher
@@ -135,7 +135,7 @@ def get_state() -> ScheduleState
 **Purpose:** Handle audio playback with speed/volume control
 
 **Key Responsibilities:**
-- Play audio files (mp3, wav)
+- Play audio files (mp3)
 - Apply speed and volume adjustments using ffmpeg
 - Manage playback process lifecycle
 - Thread-safe operation
@@ -431,7 +431,7 @@ DEFAULT_AUDIO = {
 - **Volume:** 0.0 - 2.0 (default: 1.0)
 - **Speed:** 0.5 - 2.0 (default: 1.0)
 - **Custom Fajr:** HH:MM format (24-hour)
-- **Audio Files:** .mp3 or .wav in `audio/` directory
+- **Audio Files:** .mp3 in `audio/` directory
 
 ---
 

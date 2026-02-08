@@ -1,4 +1,4 @@
-Place athan audio files here (mp3 or wav).
+Place athan audio files here (mp3).
 
 Defaults used by settings:
 - fajr.mp3
@@ -8,9 +8,9 @@ Defaults used by settings:
 - isha.mp3
 
 If those are missing, the app falls back to:
-- default.wav (included placeholder tone)
+- default.mp3 (included placeholder tone)
 
 Testing:
-- long_test.wav is a ~6s tone for testing the Silent Now button.
+- long_test.mp3 is a ~6s tone for testing the Silent Now button.
 
-Replace `default.wav` with a real athan file if desired.
+Replace `default.mp3` with a real athan file if desired.

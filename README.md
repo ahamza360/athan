@@ -29,9 +29,9 @@ Access UI at `http://localhost:8000`
 
 ## Audio Files
 
-Place audio files in `audio/` directory (mp3 or wav):
+Place audio files in `audio/` directory (mp3):
 - `fajr.mp3`, `dhuhr.mp3`, `asr.mp3`, `maghrib.mp3`, `isha.mp3`
-- Falls back to `default.wav` if specific file is missing
+- Falls back to `default.mp3` if specific file is missing
 - Speed-adjusted files cached in `audio/.processed/` (auto-created)
 
 ## Configuration

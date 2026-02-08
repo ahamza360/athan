@@ -169,7 +169,7 @@ def list_audios() -> Dict:
     files = []
     if AUDIO_DIR.exists():
         for path in sorted(AUDIO_DIR.iterdir()):
-            if path.is_file() and path.suffix.lower() in {".mp3", ".wav"}:
+            if path.is_file() and path.suffix.lower() == ".mp3":
                 files.append(path.name)
     return {"files": files}
 

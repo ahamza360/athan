@@ -30,9 +30,9 @@ case "$1" in
     fi ;;
   logs)
     if [ -f /etc/systemd/system/athan.service ]; then
-      sudo journalctl -u athan -f
+      sudo journalctl -u athan --no-pager
     else
-      tail -f /tmp/athan.log
+      cat /tmp/athan.log
     fi ;;
   *) echo "Usage: $0 {install|start|stop|status|logs}" ;;
 esac

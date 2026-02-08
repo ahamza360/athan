@@ -149,7 +149,7 @@ class AthanScheduler:
             )
 
     def _find_default_audio(self) -> Optional[Path]:
-        candidate = self.audio_dir / "default.wav"
+        candidate = self.audio_dir / "default.mp3"
         if candidate.exists():
             return candidate
         candidate = self.audio_dir / "default.mp3"
